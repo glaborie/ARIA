@@ -20,7 +20,7 @@ Four LangGraph agents collaborate over a Redis pub/sub message bus.
 ## LLM access
 All LLM calls via LiteLLM proxy at http://litellm:4000/v1
 Model aliases defined in litellm_config.yaml:
-  aria/primary    → claude-sonnet-4-6   (Orchestrator, Writer)
+  aria/primary    → deepseek-v4-flash    (Orchestrator, Writer)
   aria/fast       → claude-haiku-4-5    (Researcher, high-volume)
   aria/reasoning  → gemini-2.5-pro      (Analyst, code tasks)
   aria/local      → qwen2.5:14b         (offline fallback via Ollama)
@@ -43,4 +43,4 @@ pytest tests/test_bus.py -m integration          # needs: docker compose up -d r
 - Phase 2 ✅  Tools: Tavily, Qdrant RAG, E2B sandbox, agent logic
 - Phase 3 ✅  Orchestrator: TaskDAG, /run endpoint, full pipeline
 - Phase 4 ✅  Guardrails: injection detection, PII masking, cost budget
-- Phase 5 🔲  Evals: ROUGE fast evals, DeepEval full evals, GitHub Actions
+- Phase 5 ✅  Evals: ROUGE fast evals, DeepEval full evals, GitHub Actions
