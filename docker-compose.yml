@@ -19,6 +19,7 @@
 #   redis            :6379   Session state + A2A message bus
 #   qdrant           :6333   Vector store (RAG + long-term memory)
 #   aria-api         :8000   FastAPI orchestration entrypoint
+#   pipelines        :9099   OpenWebUI Pipelines (ARIA chat model)\n#   pipelines        :9099   OpenWebUI Pipelines (ARIA chat model)
 # =============================================================================
 
 name: aria
@@ -346,6 +347,24 @@ services:
   # ── CHAT UI (Open WebUI) ──────────────────────────────────────────────────────
   # Talks to LiteLLM proxy (not Ollama directly) so all calls are traced
 
+  # ── ARIA PIPELINES ────────────────────────────────────────────────────────────
+  # OpenWebUI Pipelines server — exposes ARIA as a chat model in OpenWebUI.
+  # After startup, add http://pipelines:9099 in OpenWebUI Admin → Connections.
+
+  pipelines:
+    image: ghcr.io/open-webui/pipelines:main
+    container_name: aria-pipelines
+    restart: unless-stopped
+    volumes:
+      - ./pipelines:/app/pipelines
+    environment:
+      PIPELINES_DIR: /app/pipelines
+      ARIA_BASE_URL: http://aria-api:8000
+    ports:
+      - "9099:9099"   # Pipelines API → http://localhost:9099
+    networks:
+      - aria-net
+
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: aria-open-webui
@@ -353,6 +372,8 @@ services:
     depends_on:
       litellm:
         condition: service_healthy
+      pipelines:
+        condition: service_started
     volumes:
       - open-webui-data:/app/backend/data
     environment:
