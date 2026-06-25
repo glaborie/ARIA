@@ -11,7 +11,7 @@ model_list:
   # ── Primary: OpenRouter ────────────────────────────────────────────────────
   - model_name: aria/primary          # Used by Orchestrator + Writer
     litellm_params:
-      model: openrouter/anthropic/claude-sonnet-4-6
+      model: openrouter/deepseek/deepseek-v4-flash
       api_key: os.environ/OPENROUTER_API_KEY
       api_base: https://openrouter.ai/api/v1
 
