@@ -1,0 +1,117 @@
+[
+  {
+    "id": "q1",
+    "query": "What are the top AI trends in enterprise software for 2025?",
+    "reference_sections": [
+      {
+        "section_type": "executive_summary",
+        "content": "Enterprise AI adoption accelerated in 2025 driven by generative AI integration, agentic workflows, and multi-modal capabilities. Key trends include AI-augmented decision-making, autonomous agent orchestration, and real-time inference at edge."
+      },
+      {
+        "section_type": "findings",
+        "content": "Major vendors including Microsoft, Google, and Salesforce embedded AI copilots across their platforms. Agentic AI frameworks such as LangGraph and AutoGen gained enterprise traction. RAG-based systems replaced fine-tuning for most enterprise use cases due to lower cost and faster iteration."
+      },
+      {
+        "section_type": "recommendations",
+        "content": "Enterprises should prioritize RAG infrastructure investment, establish AI governance policies, and pilot agentic workflows in low-risk operational domains before broader rollout."
+      }
+    ],
+    "reference_citations": [
+      "https://www.gartner.com/en/articles/top-technology-trends-2025",
+      "https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai"
+    ],
+    "min_section_count": 3
+  },
+  {
+    "id": "q2",
+    "query": "How does transformer architecture enable large language models?",
+    "reference_sections": [
+      {
+        "section_type": "executive_summary",
+        "content": "Transformer architecture, introduced in 'Attention Is All You Need' (2017), enables LLMs through parallel self-attention mechanisms that capture long-range token dependencies without recurrence, allowing massive scale training."
+      },
+      {
+        "section_type": "findings",
+        "content": "Self-attention computes pairwise token relationships via query, key, value projections. Multi-head attention runs multiple attention operations in parallel, capturing different relationship types. Positional encodings preserve sequence order. Feed-forward layers provide non-linear transformation between attention blocks."
+      },
+      {
+        "section_type": "analysis",
+        "content": "Quadratic attention complexity limits context length. Solutions include sparse attention (Longformer), linear attention approximations, and sliding window approaches. Modern LLMs use grouped query attention and rotary positional embeddings to improve efficiency."
+      }
+    ],
+    "reference_citations": [
+      "https://arxiv.org/abs/1706.03762",
+      "https://arxiv.org/abs/2005.14165"
+    ],
+    "min_section_count": 3
+  },
+  {
+    "id": "q3",
+    "query": "What are best practices for RAG system design in production?",
+    "reference_sections": [
+      {
+        "section_type": "executive_summary",
+        "content": "Production RAG systems require careful attention to chunking strategy, embedding model selection, retrieval quality evaluation, and end-to-end latency budgets. Naive implementations fail on precision, recall, and cost at scale."
+      },
+      {
+        "section_type": "findings",
+        "content": "Optimal chunk size depends on content type: 512 tokens for dense text, smaller for structured data. Hybrid search (dense + sparse BM25) consistently outperforms vector-only retrieval. Re-ranking with a cross-encoder model improves top-k precision by 15-30%."
+      },
+      {
+        "section_type": "recommendations",
+        "content": "Implement retrieval evaluation using RAGAS metrics before production deployment. Use metadata filtering to reduce search space. Monitor embedding model drift quarterly. Cache frequent queries at the retrieval layer."
+      }
+    ],
+    "reference_citations": [
+      "https://arxiv.org/abs/2312.10997",
+      "https://docs.ragas.io/en/stable/"
+    ],
+    "min_section_count": 3
+  },
+  {
+    "id": "q4",
+    "query": "What is the business impact of DevOps adoption in mid-size companies?",
+    "reference_sections": [
+      {
+        "section_type": "executive_summary",
+        "content": "DevOps adoption in mid-size companies (100-1000 employees) delivers measurable improvements in deployment frequency, mean time to recovery, and engineering team retention, with typical ROI realised within 12-18 months."
+      },
+      {
+        "section_type": "findings",
+        "content": "DORA research shows elite DevOps performers deploy 973x more frequently than low performers and restore service 6570x faster. Mid-size companies adopting CI/CD pipelines report 40-60% reduction in release cycle time within the first year."
+      },
+      {
+        "section_type": "recommendations",
+        "content": "Begin with automated testing and CI before tackling CD. Measure DORA metrics from day one. Invest in platform engineering team to reduce cognitive load on feature teams. Treat infrastructure as code from the start."
+      }
+    ],
+    "reference_citations": [
+      "https://dora.dev/research/",
+      "https://cloud.google.com/devops/state-of-devops"
+    ],
+    "min_section_count": 3
+  },
+  {
+    "id": "q5",
+    "query": "How does multi-agent AI coordination work in research automation?",
+    "reference_sections": [
+      {
+        "section_type": "executive_summary",
+        "content": "Multi-agent research automation uses specialized agents (retrieval, analysis, synthesis) coordinated by an orchestrator that decomposes the research question into a directed acyclic graph of subtasks, enabling parallelism and quality cross-checking."
+      },
+      {
+        "section_type": "findings",
+        "content": "Orchestrator-worker architectures outperform single-agent approaches on complex research tasks by 35-50% on faithfulness metrics. Message bus communication (Redis pub/sub) provides loose coupling. Skill registries enable dynamic task routing without hardcoded agent assignments."
+      },
+      {
+        "section_type": "analysis",
+        "content": "Key failure modes: context loss between agent handoffs, citation hallucination without RAG grounding, and runaway cost from unbounded LLM loops. Mitigations include typed message schemas, mandatory RAG retrieval before synthesis, and per-task token budgets."
+      }
+    ],
+    "reference_citations": [
+      "https://arxiv.org/abs/2308.11432",
+      "https://langchain-ai.github.io/langgraph/"
+    ],
+    "min_section_count": 3
+  }
+]

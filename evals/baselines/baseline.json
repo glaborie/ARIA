@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "generated_at": "2026-06-25T00:00:00Z",
+  "scores": {
+    "q1": {"rouge_l": 0.12},
+    "q2": {"rouge_l": 0.12},
+    "q3": {"rouge_l": 0.12},
+    "q4": {"rouge_l": 0.12},
+    "q5": {"rouge_l": 0.12}
+  },
+  "thresholds": {
+    "rouge_l_drop_max": 0.05
+  }
+}
