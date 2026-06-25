@@ -61,7 +61,12 @@ class FullReport(BaseModel):
         lines += [f"*Generated: {self.created_at.strftime('%Y-%m-%d %H:%M UTC')}*", "", "---", ""]
 
         for section in self.sections:
-            lines += [f"## {section.title}", "", section.content, ""]
+            # Strip leading heading line if LLM repeated the section title in content
+            content = section.content.strip()
+            first_line = content.split("\n", 1)[0].lstrip("#").strip()
+            if first_line.lower() == section.title.lower():
+                content = content.split("\n", 1)[1].lstrip("\n") if "\n" in content else ""
+            lines += [f"## {section.title}", "", content, ""]
 
         if self.all_citations:
             lines += ["---", "## Sources", ""]
