@@ -1,0 +1,64 @@
+# =============================================================================
+# ARIA — LiteLLM proxy config
+# H:\Training\AI_Engineering\ARIA\litellm_config.yaml
+#
+# All agent LLM calls go through this proxy.
+# Models are referenced by alias (e.g. "aria/fast") not raw model strings.
+# =============================================================================
+
+model_list:
+
+  # ── Primary: OpenRouter ────────────────────────────────────────────────────
+  - model_name: aria/primary          # Used by Orchestrator + Writer
+    litellm_params:
+      model: openrouter/anthropic/claude-sonnet-4-6
+      api_key: os.environ/OPENROUTER_API_KEY
+      api_base: https://openrouter.ai/api/v1
+
+  - model_name: aria/fast             # Used by Researcher (high-volume calls)
+    litellm_params:
+      model: openrouter/anthropic/claude-haiku-4-5
+      api_key: os.environ/OPENROUTER_API_KEY
+      api_base: https://openrouter.ai/api/v1
+
+  - model_name: aria/reasoning        # Used by Analyst (code + metrics)
+    litellm_params:
+      model: openrouter/google/gemini-2.5-pro
+      api_key: os.environ/OPENROUTER_API_KEY
+      api_base: https://openrouter.ai/api/v1
+
+  # ── Fallback: Ollama (local, no cost) ─────────────────────────────────────
+  - model_name: aria/local
+    litellm_params:
+      model: ollama/qwen2.5:14b
+      api_base: http://ollama:11434
+
+  # ── Embeddings ────────────────────────────────────────────────────────────
+  - model_name: aria/embed
+    litellm_params:
+      model: openrouter/openai/text-embedding-3-small
+      api_key: os.environ/OPENROUTER_API_KEY
+      api_base: https://openrouter.ai/api/v1
+
+litellm_settings:
+  # Forward all traces to Langfuse
+  success_callback: ["langfuse"]
+  failure_callback: ["langfuse"]
+  # Per-request cost tracking
+  callbacks: ["langfuse"]
+  # Retry on rate limit
+  num_retries: 3
+  request_timeout: 120
+
+  # Fallback chain: if primary fails, drop to local
+  fallbacks:
+    - {"aria/primary": ["aria/local"]}
+    - {"aria/fast": ["aria/local"]}
+    - {"aria/reasoning": ["aria/local"]}
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  # Budget guard — stop runaway agents
+  max_budget: 50           # USD per month total
+  budget_duration: "1mo"
