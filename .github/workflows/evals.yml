@@ -1,0 +1,101 @@
+name: Full Evals
+
+on:
+  push:
+    branches: ["main", "master"]
+
+jobs:
+  full-evals:
+    runs-on: ubuntu-latest
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+        options: >-
+          --health-cmd "curl -sf http://localhost:6333/readyz"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      OPENROUTER_API_KEY:  ${{ secrets.OPENROUTER_API_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+      REDIS_URL:           redis://localhost:6379/0
+      QDRANT_URL:          http://localhost:6333
+      ARIA_BASE_URL:       http://localhost:8000
+      LITELLM_BASE_URL:    http://localhost:4000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]" rouge-score litellm
+
+      - name: Start LiteLLM proxy
+        run: |
+          litellm --config litellm_config.yaml --port 4000 &
+          sleep 10
+
+      - name: Start ARIA API
+        run: |
+          uvicorn api.main:app --host 0.0.0.0 --port 8000 &
+          sleep 8
+
+      - name: Wait for ARIA health
+        run: |
+          for i in $(seq 1 12); do
+            curl -sf http://localhost:8000/health && break
+            echo "Waiting for ARIA... attempt $i"
+            sleep 5
+          done
+
+      - name: Run full evals
+        run: python evals/run_full_evals.py
+
+      - name: Post eval summary as PR comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f evals/baselines/last_full_eval.json ]; then
+            SUMMARY=$(python -c "
+          import json
+          data = json.load(open('evals/baselines/last_full_eval.json'))
+          agg  = data['aggregate']
+          lines = ['## ARIA Full Eval Results', '']
+          for k, v in agg.items():
+              lines.append(f'- **{k}**: {v:.4f}')
+          lines.append(f\"\nMLflow run: {data['mlflow_run_id']}\")
+          print('\n'.join(lines))
+          ")
+            PR_NUM=$(gh pr list --state merged --base master --limit 1 --json number -q '.[0].number' 2>/dev/null || echo "")
+            if [ -n "$PR_NUM" ]; then
+              gh pr comment "$PR_NUM" --body "$SUMMARY"
+            fi
+          fi
+
+      - name: Upload eval artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-eval-results
+          path: evals/baselines/last_full_eval.json
+          retention-days: 30
