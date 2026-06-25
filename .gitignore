@@ -8,3 +8,4 @@ venv/
 .ruff_cache/
 .mypy_cache/
 *.log
+evals/baselines/last_full_eval.json
