@@ -661,6 +661,6 @@ python evals/run_fast_evals.py
 
 ## License
 
-No license has been declared for this repository yet. Until a license is added, default copyright protections apply and reuse or redistribution should be treated as restricted.
+ARIA is released under the [MIT License](LICENSE).
 
 ---
